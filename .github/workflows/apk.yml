@@ -9,7 +9,7 @@ jobs:
         with: {distribution: temurin, java-version: '17'}
       - uses: subosito/flutter-action@v2
         with: {flutter-version: '3.24.5'}
-      - run: flutter create --platforms=android --org com.genzebe .
+      - run: flutter create --platforms=android --org com.genzebe --project-name genzebe .
       - run: |
           M=android/app/src/main/AndroidManifest.xml
           P=com.dexterous.flutterlocalnotifications
