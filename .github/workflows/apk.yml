@@ -1,0 +1,23 @@
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: subosito/flutter-action@v2
+        with: {flutter-version: '3.24.5'}
+      - run: flutter create --platforms=android --org com.genzebe .
+      - run: |
+          M=android/app/src/main/AndroidManifest.xml
+          P=com.dexterous.flutterlocalnotifications
+          sed -i 's/android:label="[^"]*"/android:label="Genzebe"/' $M
+          sed -i '/<application/i <uses-permission android:name="android.permission.READ_SMS"/><uses-permission android:name="android.permission.USE_BIOMETRIC"/><uses-permission android:name="android.permission.POST_NOTIFICATIONS"/><uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>' $M
+          sed -i "/<\/application>/i <receiver android:exported=\"false\" android:name=\"$P.ScheduledNotificationReceiver\"/><receiver android:exported=\"false\" android:name=\"$P.ScheduledNotificationBootReceiver\"><intent-filter><action android:name=\"android.intent.action.BOOT_COMPLETED\"/></intent-filter></receiver>" $M
+          sed -i 's/FlutterActivity/FlutterFragmentActivity/g' $(find android -name MainActivity.kt)
+          printf '\nandroid { compileSdk 35\n compileOptions { coreLibraryDesugaringEnabled true } }\ndependencies { coreLibraryDesugaring "com.android.tools:desugar_jdk_libs:2.0.4" }\n' >> android/app/build.gradle
+      - run: flutter pub get && flutter build apk --release --no-shrink
+      - uses: actions/upload-artifact@v4
+        with: {name: genzebe-apk, path: build/app/outputs/flutter-apk/app-release.apk}
