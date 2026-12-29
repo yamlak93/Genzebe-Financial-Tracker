@@ -18,6 +18,7 @@ jobs:
           sed -i "/<\/application>/i <receiver android:exported=\"false\" android:name=\"$P.ScheduledNotificationReceiver\"/><receiver android:exported=\"false\" android:name=\"$P.ScheduledNotificationBootReceiver\"><intent-filter><action android:name=\"android.intent.action.BOOT_COMPLETED\"/></intent-filter></receiver>" $M
           sed -i 's/FlutterActivity/FlutterFragmentActivity/g' $(find android -name MainActivity.kt)
           printf '\nandroid { compileSdk 35\n compileOptions { coreLibraryDesugaringEnabled true } }\ndependencies { coreLibraryDesugaring "com.android.tools:desugar_jdk_libs:2.0.4" }\n' >> android/app/build.gradle
+          echo 'android { buildTypes { release { minifyEnabled false; shrinkResources false } } }' >> android/app/build.gradle
       - run: flutter pub get && flutter build apk --release --no-shrink
       - uses: actions/upload-artifact@v4
         with: {name: genzebe-apk, path: build/app/outputs/flutter-apk/app-release.apk}
